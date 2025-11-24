@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>متجر المفروشات - عرض الأعمال</title>
+  <style>
+    :root{
+      --bg:#f7f7f8;
+      --card:#ffffff;
+      --text:#222;
+      --muted:#666;
+      --accent:#0b5fff;
+      --accent-2:#f97316;
+      --glass: rgba(255,255,255,0.6);
+    }
+    [data-theme="dark"]{
+      --bg:#0b0f17;
+      --card:#0f1724;
+      --text:#e6eef8;
+      --muted:#9aa6b2;
+      --accent:#5ea1ff;
+      --accent-2:#ffb57a;
+      --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box;font-family: "Segoe UI", Tahoma, system-ui, Arial;}
+    body{margin:0;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px}
+    header{width:100%;max-width:1100px;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px;box-shadow:0 8px 24px rgba(11,95,255,0.12)}
+    h1{margin:0;font-size:20px}
+    .controls{display:flex;gap:8px;align-items:center}
+    button, .btn{background:var(--accent);color:white;border:0;padding:10px 14px;border-radius:10px;cursor:pointer;box-shadow:0 6px 18px rgba(11,95,255,0.12);font-weight:600}
+    .btn.secondary{background:transparent;color:var(--text);border:1px solid rgba(0,0,0,0.06)}
+    .btn.ghost{background:transparent;border:1px dashed rgba(0,0,0,0.06);padding:8px}
+    .toggle{padding:8px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);cursor:pointer}
+    main{width:100%;max-width:1100px}
+    .centered{display:flex;flex-direction:column;align-items:center}
+    .toolbar{width:100%;display:flex;gap:12px;align-items:center;justify-content:center;margin-bottom:18px}
+    /* product grid */
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;justify-items:center}
+    .card{width:100%;max-width:320px;background:var(--card);border-radius:14px;padding:14px;box-shadow:0 8px 30px rgba(2,6,23,0.06);transition:transform .18s, box-shadow .18s;display:flex;flex-direction:column;gap:10px}
+    .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(2,6,23,0.12)}
+    .imgwrap{height:200px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:var(--glass)}
+    .imgwrap img{max-width:100%;max-height:100%;object-fit:cover}
+    .meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .title{font-weight:700}
+    .price{font-weight:800;color:var(--accent)}
+    .desc{font-size:14px;color:var(--muted);min-height:36px}
+    .sizes{display:flex;gap:6px;flex-wrap:wrap}
+    .size{padding:6px 8px;border-radius:8px;background:rgba(0,0,0,0.04);font-size:13px}
+    .category{font-size:12px;color:var(--muted);padding:6px 8px;border-radius:8px;background:rgba(0,0,0,0.03);display:inline-block}
+    .cardfooter{display:flex;gap:8px;justify-content:space-between;align-items:center}
+    /* modal */
+    .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+    .overlay.show{display:flex}
+    .modal{width:100%;max-width:720px;background:var(--card);padding:18px;border-radius:12px;box-shadow:0 24px 60px rgba(2,6,23,0.3)}
+    .modal h2{margin-top:0}
+    label{display:block;margin-bottom:6px;font-weight:600}
+    input[type=text], input[type=tel], textarea, select{width:100%;padding:10px;border-radius:8px;border:1px solid rgba(0,0,0,0.08);background:transparent;color:var(--text);margin-bottom:10px}
+    textarea{min-height:90px;resize:vertical}
+    .row{display:flex;gap:8px}
+    .col{flex:1}
+    .admin-panel{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:12px;background:var(--glass);max-width:520px;margin:0 auto 18px}
+    .small{font-size:13px;color:var(--muted)}
+    footer{margin-top:30px;color:var(--muted)}
+    @media (max-width:560px){.imgwrap{height:160px}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">م</div>
+      <div>
+        <h1>متجر ابو الحمد</h1>
+        <div class="small">عرض وبيع مفروشاتك بسهولة — جاهز للتشغيل محليًا</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button id="adminBtn" class="btn">لوحة الإدارة</button>
+      <button id="ordersBtn" class="btn secondary">الطلبات</button>
+      <button id="toggleTheme" class="toggle">تبديل الوضع</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="adminSection" class="centered" style="display:none">
+      <div class="admin-panel">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <strong>إضافة منتج جديد</strong>
+          <div class="small">اعدّاد العرض الموجّه للمشرف</div>
+        </div>
+        <label>اسم المنتج</label>
+        <input id="pName" type="text" placeholder="مثال: غرفة نوم مودرن">
+        <label>السعر (EGP)</label>
+        <input id="pPrice" type="text" placeholder="مثال: 2500">
+        <label>الفئة</label>
+        <input id="pCategory" type="text" placeholder="مثال: غرف نوم / كنبات / طاولات">
+        <label>الأحجام المتاحة (افصل بفواصل)</label>
+        <input id="pSizes" type="text" placeholder="مثال: صغير,متوسط,كبير">
+        <label>الوصف</label>
+        <textarea id="pDesc" placeholder="وصف المنتج"></textarea>
+        <label>صورة المنتج</label>
+        <input id="pImage" type="file" accept="image/*">
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button id="saveProduct" class="btn">حفظ المنتج</button>
+          <button id="closeAdmin" class="btn secondary">إغلاق</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar">
+      <input id="search" type="text" placeholder="ابحث عن منتج أو فئة" style="padding:10px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);width:320px">
+      <select id="filterCategory" style="padding:10px;border-radius:10px;border:1px solid rgba(0,0,0,0.06)">
+        <option value="">كل الفئات</option>
+      </select>
+    </section>
+
+    <section id="products" class="grid"></section>
+
+    <!-- Modal Buy -->
+    <div id="overlay" class="overlay">
+      <div class="modal">
+        <h2 id="modalTitle">إتمام الطلب</h2>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="imgwrap" style="width:140px;height:100px;flex:0 0 140px"><img id="modalImg" src=""></div>
+          <div>
+            <div id="modalProdName" style="font-weight:800"></div>
+            <div id="modalProdPrice" style="color:var(--accent);font-weight:800;margin-top:6px"></div>
+            <div id="modalProdCat" class="small"></div>
+          </div>
+        </div>
+        <hr style="margin:12px 0">
+        <form id="orderForm">
+          <div class="row">
+            <div class="col"><label>الاسم الكامل</label><input id="cName" type="text" required></div>
+            <div class="col"><label>رقم الهاتف</label><input id="cPhone" type="tel" required></div>
+          </div>
+          <label>العنوان</label>
+          <input id="cAddress" type="text" required>
+          <div class="row">
+            <div class="col"><label>الحجم المختار</label><select id="cSize"></select></div>
+            <div class="col"><label>معلومات إضافية</label><input id="cNote" type="text" placeholder="ملحوظات (اختياري)"></div>
+          </div>
+          <label>طريقة الدفع</label>
+          <select id="cPayment" required>
+            <option value="الدفع عند الاستلام" selected>الدفع عند الاستلام</option>
+            <option value="تحويل بنكي">تحويل بنكي</option>
+            <option value="الدفع الإلكتروني">الدفع الإلكتروني</option>
+          </select>
+          <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:8px">
+            <button type="submit" class="btn">تأكيد وارسال الطلب</button>
+            <button type="button" id="closeModal" class="btn secondary">إغلاق</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Orders view -->
+    <div id="ordersSection" style="display:none;margin-top:20px">
+      <div style="max-width:1100px;margin:0 auto;background:var(--card);padding:14px;border-radius:12px">
+        <h2>قائمة الطلبات</h2>
+        <div id="ordersList"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer>© جميع الحقوق محفوظة — ابو الحمد</footer>
+
+  <script>
+    // مفاتيح التخزين
+    const PRODUCTS_KEY = 'furn_products_v1';
+    const ORDERS_KEY = 'furn_orders_v1';
+    const THEME_KEY = 'furn_theme_v1';
+
+    // الحالة
+    let products = [];
+    let orders = [];
+    let currentProduct = null;
+
+    // عناصر DOM
+    const productsEl = document.getElementById('products');
+    const adminBtn = document.getElementById('adminBtn');
+    const ordersBtn = document.getElementById('ordersBtn');
+    const adminSection = document.getElementById('adminSection');
+    const saveProductBtn = document.getElementById('saveProduct');
+    const closeAdmin = document.getElementById('closeAdmin');
+    const pImage = document.getElementById('pImage');
+    const pName = document.getElementById('pName');
+    const pPrice = document.getElementById('pPrice');
+    const pDesc = document.getElementById('pDesc');
+    const pCategory = document.getElementById('pCategory');
+    const pSizes = document.getElementById('pSizes');
+    const overlay = document.getElementById('overlay');
+    const modalImg = document.getElementById('modalImg');
+    const modalProdName = document.getElementById('modalProdName');
+    const modalProdPrice = document.getElementById('modalProdPrice');
+    const modalProdCat = document.getElementById('modalProdCat');
+    const cSize = document.getElementById('cSize');
+    const cPayment = document.getElementById('cPayment');
+    const orderForm = document.getElementById('orderForm');
+    const closeModal = document.getElementById('closeModal');
+    const search = document.getElementById('search');
+    const filterCategory = document.getElementById('filterCategory');
+    const ordersSection = document.getElementById('ordersSection');
+    const ordersList = document.getElementById('ordersList');
+    const toggleTheme = document.getElementById('toggleTheme');
+
+    // بدء التهيئة
+    function init(){
+      loadTheme();
+      loadProducts();
+      loadOrders();
+      renderProducts();
+      populateCategories();
+    }
+
+    // تحميل وتخزين الثيم
+    function loadTheme(){
+      const t = localStorage.getItem(THEME_KEY) || 'light';
+      document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : '');
+    }
+    toggleTheme.addEventListener('click', ()=>{
+      const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next === 'dark' ? 'dark' : '');
+      localStorage.setItem(THEME_KEY, next);
+    });
+
+    // تحميل وتخزين المنتجات
+    function loadProducts(){
+      try{ products = JSON.parse(localStorage.getItem(PRODUCTS_KEY) || '[]'); }catch(e){products = [];}
+    }
+    function saveProducts(){
+      localStorage.setItem(PRODUCTS_KEY, JSON.stringify(products));
+      populateCategories();
+      renderProducts();
+    }
+
+    // تحميل وتخزين الطلبات
+    function loadOrders(){
+      try{ orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || '[]'); }catch(e){orders = [];}
+    }
+    function saveOrders(){
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+      renderOrders();
+    }
+
+    // عرض المنتجات مع البحث والتصفية
+    function renderProducts(){
+      productsEl.innerHTML = '';
+      const q = search.value.trim().toLowerCase();
+      const catFilter = filterCategory.value;
+      const filtered = products.filter(p=>{
+        if(catFilter && p.category !== catFilter) return false;
+        if(!q) return true;
+        return p.name.toLowerCase().includes(q) || p.description.toLowerCase().includes(q) || p.category.toLowerCase().includes(q);
+      });
+      if(filtered.length === 0){
+        productsEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted)">لا توجد منتجات لعرضها</div>';
+        return;
+      }
+      filtered.forEach(p=>{
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="imgwrap"><img src="${p.image}" alt="${escapeHtml(p.name)}"></div>
+          <div class="meta"><div class="title">${escapeHtml(p.name)}</div><div class="price">${escapeHtml(p.price)} ج.م</div></div>
+          <div class="desc">${escapeHtml(p.description)}</div>
+          <div class="sizes">${p.sizes.map(s=>`<span class="size">${escapeHtml(s)}</span>`).join('')}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px">
+            <div class="category">${escapeHtml(p.category)}</div>
+            <div class="cardfooter">
+              <button class="btn" data-id="${p.id}">اشتري</button>
+              <button class="btn secondary" data-del="${p.id}">حذف</button>
+            </div>
+          </div>
+        `;
+        productsEl.appendChild(card);
+      });
+
+      // أزرار الشراء
+      document.querySelectorAll('.card button[data-id]').forEach(b=>{
+        b.addEventListener('click', e=>{
+          openBuyModal(e.target.dataset.id);
+        });
+      });
+
+      // حذف المنتجات مع طلب كلمة المرور
+      document.querySelectorAll('.card button[data-del]').forEach(b=>{
+        b.addEventListener('click', async e=>{
+          const id = e.target.dataset.del;
+          const ok = confirm('هل تريد حذف هذا المنتج؟');
+          if(!ok) return;
+          const pwOk = await askPassword('أدخل كلمة مرور المشرف لحذف المنتج');
+          if(!pwOk){
+            alert('كلمة المرور غير صحيحة');
+            return;
+          }
+          products = products.filter(p=>p.id !== id);
+          saveProducts();
+        });
+      });
+    }
+
+    // تعبئة قائمة الفئات
+    function populateCategories(){
+      const cats = Array.from(new Set(products.map(p=>p.category).filter(Boolean)));
+      filterCategory.innerHTML = '<option value="">كل الفئات</option>' + cats.map(c=>`<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+    }
+
+    // تعقيم النصوص للحماية
+    function escapeHtml(text){
+      if(!text) return '';
+      return text.replace(/[&<>"']/g, function(m){
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
+      });
+    }
+
+    // فتح مودال الشراء
+    function openBuyModal(id){
+      const prod = products.find(p=>p.id===id);
+      if(!prod) return;
+      currentProduct = prod;
+      modalImg.src = prod.image;
+      modalProdName.textContent = prod.name;
+      modalProdPrice.textContent = prod.price + ' ج.م';
+      modalProdCat.textContent = prod.category;
+
+      // الحجم
+      cSize.innerHTML = prod.sizes.map(s=>`<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      if(prod.sizes.length) cSize.value = prod.sizes[0];
+
+      // إعادة تعيين بيانات الطلب
+      orderForm.reset();
+      cPayment.value = 'الدفع عند الاستلام';
+
+      overlay.classList.add('show');
+      ordersSection.style.display = 'none';
+      adminSection.style.display = 'none';
+    }
+
+    closeModal.addEventListener('click', ()=>overlay.classList.remove('show'));
+
+    // تأكيد الطلب
+    orderForm.addEventListener('submit', e=>{
+      e.preventDefault();
+      if(!currentProduct) return;
+      const name = document.getElementById('cName').value.trim();
+      const phone = document.getElementById('cPhone').value.trim();
+      const address = document.getElementById('cAddress').value.trim();
+      const size = cSize.value;
+      const note = document.getElementById('cNote').value.trim();
+      const payment = cPayment.value;
+
+      const order = {
+        id: 'ord_' + Date.now(),
+        productId: currentProduct.id,
+        productName: currentProduct.name,
+        productPrice: currentProduct.price,
+        productCategory: currentProduct.category,
+        size,
+        name,
+        phone,
+        address,
+        note,
+        payment,
+        date: new Date().toLocaleString()
+      };
+      orders.push(order);
+      saveOrders();
+      alert('تم ارسال الطلب بنجاح، شكراً لك!');
+      overlay.classList.remove('show');
+    });
+
+    // عرض الطلبات
+    function renderOrders(){
+      if(orders.length === 0){
+        ordersList.innerHTML = '<p style="color:var(--muted)">لا توجد طلبات حالياً</p>';
+        return;
+      }
+      ordersList.innerHTML = orders.map(o=>`
+        <div style="border-bottom:1px solid rgba(0,0,0,0.1);padding:10px 0">
+          <strong>المنتج:</strong> ${escapeHtml(o.productName)} (${escapeHtml(o.size)})<br>
+          <strong>السعر:</strong> ${escapeHtml(o.productPrice)} ج.م<br>
+          <strong>العميل:</strong> ${escapeHtml(o.name)}<br>
+          <strong>الهاتف:</strong> ${escapeHtml(o.phone)}<br>
+          <strong>العنوان:</strong> ${escapeHtml(o.address)}<br>
+          <strong>ملاحظات:</strong> ${escapeHtml(o.note || '-')}<br>
+          <strong>طريقة الدفع:</strong> ${escapeHtml(o.payment)}<br>
+          <small>تاريخ الطلب: ${escapeHtml(o.date)}</small>
+        </div>
+      `).join('');
+    }
+
+    // عرض لوحة الإدارة
+    adminBtn.addEventListener('click', ()=>{
+      adminSection.style.display = adminSection.style.display === 'none' ? 'flex' : 'none';
+      ordersSection.style.display = 'none';
+      overlay.classList.remove('show');
+    });
+    closeAdmin.addEventListener('click', ()=>{
+      adminSection.style.display = 'none';
+    });
+
+    // عرض الطلبات
+    ordersBtn.addEventListener('click', ()=>{
+      ordersSection.style.display = ordersSection.style.display === 'none' ? 'block' : 'none';
+      adminSection.style.display = 'none';
+      overlay.classList.remove('show');
+      renderOrders();
+    });
+
+    // حفظ منتج جديد
+    saveProductBtn.addEventListener('click', ()=>{
+      const name = pName.value.trim();
+      const price = pPrice.value.trim();
+      const desc = pDesc.value.trim();
+      const category = pCategory.value.trim();
+      const sizes = pSizes.value.split(',').map(s=>s.trim()).filter(Boolean);
+      if(!name || !price || !category){
+        alert('يرجى تعبئة الاسم، السعر، والفئة على الأقل.');
+        return;
+      }
+
+      if(isNaN(Number(price))){
+        alert('السعر يجب أن يكون رقماً صالحاً');
+        return;
+      }
+
+      // صورة المنتج
+      const file = pImage.files[0];
+      if(!file){
+        alert('يرجى رفع صورة المنتج');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(evt){
+        const id = 'prod_' + Date.now();
+        products.push({
+          id,
+          name,
+          price: Number(price),
+          description: desc,
+          category,
+          sizes,
+          image: evt.target.result
+        });
+        saveProducts();
+        alert('تم إضافة المنتج بنجاح!');
+        pName.value = '';
+        pPrice.value = '';
+        pDesc.value = '';
+        pCategory.value = '';
+        pSizes.value = '';
+        pImage.value = '';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // بحث وفلاتر
+    search.addEventListener('input', renderProducts);
+    filterCategory.addEventListener('change', renderProducts);
+
+    // طلب كلمة مرور
+    async function askPassword(msg){
+      const pw = prompt(msg);
+      return pw === 'ABO 123'; // ضع كلمة مرور المشرف هنا
+    }
+
+    // بدء التطبيق
+    init();
+  </script>
+</body>
+</html>
